@@ -1,0 +1,16 @@
+[
+    {
+        "email": "DOPRUDRA@GMAIL.COM",
+        "name": "",
+        "subscribed_at": "2025-10-16 19:57:52",
+        "ip": "2405:201:2a:b0f7:1ce8:5984:6852:3fcd",
+        "user_agent": "Mozilla\/5.0 (Linux; Android 10; K) AppleWebKit\/537.36 (KHTML, like Gecko) Chrome\/141.0.0.0 Mobile Safari\/537.36"
+    },
+    {
+        "email": "newsletter.test@tapasyareizen.nl",
+        "name": "Newsletter Tester",
+        "subscribed_at": "2025-11-13 10:00:03",
+        "ip": "127.0.0.1",
+        "user_agent": "curl\/8.14.1"
+    }
+]

@@ -1,0 +1,28 @@
+# Email System Configuration (contains sensitive credentials)
+smtp-config.json
+email-logs.json
+form_submissions.log
+
+# Composer
+/vendor/
+composer.lock
+
+# PHP
+*.log
+*.cache
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Backups
+*.bak
+*.backup
+

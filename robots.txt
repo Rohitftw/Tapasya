@@ -1,0 +1,28 @@
+# Robots.txt for Tapasya Reizen (Netherlands)
+
+# Allow main bots
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Twitterbot
+Allow: /
+
+User-agent: facebookexternalhit
+Allow: /
+
+# General rule for all other bots
+User-agent: *
+Disallow: /wp-admin/
+Disallow: /wp-includes/
+Disallow: /cgi-bin/
+Disallow: /cart/
+Disallow: /checkout/
+Disallow: /my-account/
+Disallow: /search/
+Allow: /wp-admin/admin-ajax.php
+
+# Sitemap location
+Sitemap: https://www.tapasyareizen.nl/sitemap.xml

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>SMTP Settings - Tapasya Reizen CMS</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Feather Icons -->
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+        
+        .status-connected {
+            background-color: #10b981;
+        }
+        
+        .status-disconnected {
+            background-color: #ef4444;
+        }
+        
+        .status-testing {
+            background-color: #f59e0b;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center">
+                    <a href="dashboard.html" class="flex items-center text-gray-800 hover:text-amber-600 transition-colors">
+                        <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                        </svg>
+                        Back to Dashboard
+                    </a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <h1 class="text-xl font-bold text-gray-800">SMTP Settings</h1>
+                    <div class="flex space-x-2">
+                        <button onclick="testConnection()" class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors">
+                            <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            Test Connection
+                        </button>
+                        <button onclick="sendTestEmail()" class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors">
+                            <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                            </svg>
+                            Send Test Email
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Connection Status -->
+        <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 mb-8">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <div id="connection-status" class="status-indicator status-disconnected"></div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-800">SMTP Connection Status</h3>
+                        <p id="connection-message" class="text-sm text-gray-600">Not connected</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <p class="text-sm text-gray-500">Last tested: <span id="last-tested">Never</span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SMTP Configuration -->
+        <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 mb-8">
+            <h3 class="text-lg font-semibold text-gray-800 mb-6">SMTP Configuration</h3>
+            
+            <form id="smtp-form" class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- SMTP Server -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">SMTP Server</label>
+                        <input type="text" 
+                               id="smtp-host" 
+                               name="smtp_host"
+                               placeholder="smtp.gmail.com"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-amber-500 focus:border-amber-500"
+                               required>
+                    </div>
+                    
+                    <!-- Port -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Port</label>
+                        <select id="smtp-port" 
+                                name="smtp_port"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-amber-500 focus:border-amber-500">
+                            <option value="587">587 (TLS)</option>
+                            <option value="465">465 (SSL)</option>
+                            <option value="25">25 (Standard)</option>
+                            <option value="2525">2525 (Alternative)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Username -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Username/Email</label>
+                        <input type="email" 
+                               id="smtp-username" 
+                               name="smtp_username"
+                               placeholder="your-email@gmail.com"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-amber-500 focus:border-amber-500"
+                               required>
+                    </div>
+                    
+                    <!-- Password -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                        <div class="relative">
+                            <input type="password" 
+                                   id="smtp-password" 
+                                   name="smtp_password"
+                                   placeholder="Your email password or app password"
+                                   class="w-full px-3 py-2 pr-10 border border-gray-300 rounded-md focus:outline-none focus:ring-amber-500 focus:border-amber-500"
+                                   required>
+                            <button type="button" 
+                                    onclick="togglePassword()"
+                                    class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                                <svg id="password-toggle-icon" class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Encryption -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Encryption</label>
+                        <select id="smtp-encryption" 
+                                name="smtp_encryption"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-amber-500 focus:border-amber-500">
+                            <option value="tls">TLS</option>
+                            <option value="ssl">SSL</option>
+                            <option value="none">None</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Authentication -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Authentication</label>
+                        <select id="smtp-auth" 
+                                name="smtp_auth"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-amber-500 focus:border-amber-500">
+                            <option value="login">Login</option>
+                            <option value="plain">Plain</option>
+                            <option value="cram-md5">CRAM-MD5</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- From Email -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">From Email Address</label>
+                    <input type="email" 
+                           id="from-email" 
+                           name="from_email"
+                           placeholder="noreply@tapasyareizen.nl"
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-amber-500 focus:border-amber-500"
+                           required>
+                </div>
+                
+                <!-- From Name -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">From Name</label>
+                    <input type="text" 
+                           id="from-name" 
+                           name="from_name"
+                           placeholder="Tapasya Reizen"
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-amber-500 focus:border-amber-500"
+                           required>
+                </div>
+                
+                <!-- Save Button -->
+                <div class="flex justify-end">
+                    <button type="submit" 
+                            class="px-6 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors">
+                        Save SMTP Settings
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Email Templates -->
+        <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 mb-8">
+            <h3 class="text-lg font-semibold text-gray-800 mb-6">Email Templates</h3>
+            
+            <div class="space-y-4">
+                <!-- Contact Form Template -->
+                <div class="border border-gray-200 rounded-lg p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="font-medium text-gray-800">Contact Form Notification</h4>
+                        <button onclick="editTemplate('contact')" class="px-3 py-1 text-sm bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors">
+                            Edit
+                        </button>
+                    </div>
+                    <p class="text-sm text-gray-600">Sent when someone submits the contact form</p>
+                </div>
+                
+                <!-- Booking Confirmation Template -->
+                <div class="border border-gray-200 rounded-lg p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="font-medium text-gray-800">Booking Confirmation</h4>
+                        <button onclick="editTemplate('booking')" class="px-3 py-1 text-sm bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors">
+                            Edit
+                        </button>
+                    </div>
+                    <p class="text-sm text-gray-600">Sent to customers after booking a tour</p>
+                </div>
+                
+                <!-- Newsletter Template -->
+                <div class="border border-gray-200 rounded-lg p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="font-medium text-gray-800">Newsletter</h4>
+                        <button onclick="editTemplate('newsletter')" class="px-3 py-1 text-sm bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors">
+                            Edit
+                        </button>
+                    </div>
+                    <p class="text-sm text-gray-600">Regular newsletter to subscribers</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Email Logs -->
+        <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+            <h3 class="text-lg font-semibold text-gray-800 mb-6">Recent Emails</h3>
+            
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">To</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Subject</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="email-logs" class="bg-white divide-y divide-gray-200">
+                        <tr>
+                            <td colspan="4" class="px-6 py-4 text-center text-gray-500">No emails sent yet</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="smtp-settings-controller.js"></script>
+    <script>
+        // Initialize Feather icons
+        feather.replace();
+    </script>
+</body>
+</html>

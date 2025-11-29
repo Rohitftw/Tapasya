@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Content Editor - Tapasya Reizen</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- TinyMCE Rich Text Editor -->
+    <script src="https://cdn.tiny.cloud/1/no-api-key/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center">
+                    <a href="dashboard.html" class="flex items-center text-gray-800 hover:text-green-600 transition-colors">
+                        <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                        </svg>
+                        Back to Dashboard
+                    </a>
+                </div>
+                <h1 class="text-xl font-bold text-gray-800">Content Editor</h1>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- File Upload -->
+        <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 mb-6">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">Select Page to Edit</h3>
+            <div class="flex items-center space-x-4">
+                <select id="page-selector" onchange="loadPageFromSelect()" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                    <option value="">Choose a page...</option>
+                    <option value="index.html">Home Page</option>
+                    <option value="about-tapasya-reizen.html">About Us</option>
+                    <option value="contact.html">Contact</option>
+                    <option value="all-journeys.html">All Journeys</option>
+                    <option value="southindia.html">South India Tour</option>
+                    <option value="brazil-salvador.html">Brazil Salvador</option>
+                    <option value="india-thailand-bali.html">India-Thailand-Bali</option>
+                    <option value="aryan-summit.html">Aryan Summit</option>
+                    <option value="india-golden-triangle.html">India Golden Triangle</option>
+                    <option value="char-dham-yatra.html">Char Dham Yatra</option>
+                    <option value="kailash-mansarovar.html">Kailash Mansarovar</option>
+                    <option value="umrah-ziyarat.html">Umrah Ziyarat</option>
+            </select>
+                <label class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 cursor-pointer transition-colors">
+                    <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                    </svg>
+                    Upload File
+                    <input type="file" accept=".html" class="hidden" onchange="loadFile(event)">
+                </label>
+        </div>
+        </div>
+
+        <!-- Editor -->
+        <div id="editor-container" class="hidden">
+                <!-- Meta Information -->
+            <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 mb-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Page Information</h3>
+                <div class="grid grid-cols-1 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Page Title</label>
+                        <input type="text" id="page-title" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" placeholder="Enter page title...">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Meta Description</label>
+                        <textarea id="meta-description" rows="2" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" placeholder="Enter meta description for SEO..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Editor -->
+            <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 mb-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-semibold text-gray-800">Edit Content</h3>
+                    <div class="flex space-x-2">
+                        <button onclick="downloadHTML()" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+                            <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                        </svg>
+                            Download HTML
+                        </button>
+                        <button onclick="copyContent()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                            <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                            </svg>
+                            Copy HTML
+                        </button>
+                    </div>
+                </div>
+                
+                <textarea id="content-editor"></textarea>
+            </div>
+
+            <!-- Instructions -->
+            <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                <h4 class="font-semibold text-green-800 mb-2">📝 How to Use:</h4>
+                <ol class="text-sm text-green-700 space-y-1 list-decimal list-inside">
+                    <li>Select a page or upload an HTML file</li>
+                    <li>Edit the title and description</li>
+                    <li>Edit the content using the rich text editor</li>
+                    <li>Click "Download HTML" to get the updated file</li>
+                    <li>Replace the original file in your project</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="bg-white rounded-xl shadow-sm p-12 border border-gray-100 text-center">
+            <svg class="w-20 h-20 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+            </svg>
+            <h3 class="text-xl font-semibold text-gray-800 mb-2">Select a Page to Start Editing</h3>
+            <p class="text-gray-600">Choose from the dropdown or upload a file</p>
+        </div>
+    </div>
+
+    <script>
+        let currentFileName = '';
+        let originalHTML = '';
+        let editor;
+
+        // Initialize TinyMCE
+        tinymce.init({
+            selector: '#content-editor',
+            height: 500,
+            menubar: true,
+            plugins: [
+                'advlist', 'autolink', 'lists', 'link', 'image', 'charmap', 'preview',
+                'anchor', 'searchreplace', 'visualblocks', 'code', 'fullscreen',
+                'insertdatetime', 'media', 'table', 'help', 'wordcount'
+            ],
+            toolbar: 'undo redo | blocks | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image | code',
+            content_style: 'body { font-family: Arial, sans-serif; font-size: 14px; }',
+            setup: function(ed) {
+                editor = ed;
+            }
+        });
+
+        // Load page from dropdown
+        function loadPageFromSelect() {
+            const select = document.getElementById('page-selector');
+            currentFileName = select.value;
+            
+            if (!currentFileName) {
+                document.getElementById('empty-state').classList.remove('hidden');
+                document.getElementById('editor-container').classList.add('hidden');
+                return;
+            }
+            
+            // Trigger file input
+            showNotification('Please upload the ' + currentFileName + ' file to edit', 'info');
+            document.querySelector('input[type="file"]').click();
+        }
+
+        // Load file from upload
+        function loadFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            if (!file.name.endsWith('.html')) {
+                showNotification('Please select an HTML file', 'error');
+                return;
+            }
+            
+            currentFileName = file.name;
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                originalHTML = e.target.result;
+                extractContent(originalHTML);
+                
+                document.getElementById('empty-state').classList.add('hidden');
+                document.getElementById('editor-container').classList.remove('hidden');
+                
+                showNotification('File loaded! Edit the content below.', 'success');
+            };
+            
+            reader.readAsText(file);
+        }
+
+        // Extract content from HTML
+        function extractContent(html) {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            
+            // Extract title
+            const title = doc.querySelector('title')?.textContent || '';
+            document.getElementById('page-title').value = title;
+            
+            // Extract meta description
+            const metaDesc = doc.querySelector('meta[name="description"]')?.getAttribute('content') || '';
+            document.getElementById('meta-description').value = metaDesc;
+            
+            // Extract main content - try different selectors
+            let content = '';
+            const contentSelectors = [
+                'main',
+                '.content',
+                '.main-content', 
+                'article',
+                'body'
+            ];
+            
+            for (const selector of contentSelectors) {
+                const element = doc.querySelector(selector);
+                if (element) {
+                    // Clone and remove nav, header, footer
+                    const clone = element.cloneNode(true);
+                    clone.querySelectorAll('nav, header, footer, script, style').forEach(el => el.remove());
+                    content = clone.innerHTML;
+                    break;
+                }
+            }
+            
+            // Set content in editor
+            if (editor) {
+                editor.setContent(content || '<p>No content found. Start editing here...</p>');
+            }
+        }
+
+        // Download HTML with updated content
+        function downloadHTML() {
+            if (!currentFileName) {
+                showNotification('No file loaded', 'error');
+                return;
+            }
+            
+            // Get edited values
+            const newTitle = document.getElementById('page-title').value;
+            const newDescription = document.getElementById('meta-description').value;
+            const newContent = editor.getContent();
+            
+            // Parse original HTML
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(originalHTML, 'text/html');
+            
+            // Update title
+            const titleElement = doc.querySelector('title');
+            if (titleElement) {
+                titleElement.textContent = newTitle;
+            }
+            
+            // Update meta description
+            let metaDesc = doc.querySelector('meta[name="description"]');
+            if (metaDesc) {
+                metaDesc.setAttribute('content', newDescription);
+            } else {
+                metaDesc = doc.createElement('meta');
+                metaDesc.name = 'description';
+                metaDesc.content = newDescription;
+                doc.head.appendChild(metaDesc);
+            }
+            
+            // Update main content
+            const contentSelectors = ['main', '.content', '.main-content', 'article'];
+            let updated = false;
+            
+            for (const selector of contentSelectors) {
+                const element = doc.querySelector(selector);
+                if (element) {
+                    element.innerHTML = newContent;
+                    updated = true;
+                    break;
+                }
+            }
+            
+            if (!updated) {
+                // If no main content found, try body
+                const body = doc.querySelector('body');
+                if (body) {
+                    // Keep nav, header, footer but update content
+                    const main = doc.createElement('main');
+                    main.innerHTML = newContent;
+                    body.appendChild(main);
+                }
+            }
+            
+            // Serialize and download
+            const updatedHTML = '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
+            const blob = new Blob([updatedHTML], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = currentFileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showNotification(`${currentFileName} downloaded!`, 'success');
+        }
+
+        // Copy content as HTML
+        function copyContent() {
+            const content = editor.getContent();
+            
+            navigator.clipboard.writeText(content).then(() => {
+                showNotification('Content copied to clipboard!', 'success');
+            }).catch(() => {
+                showNotification('Failed to copy content', 'error');
+            });
+        }
+
+        // Show notification
+        function showNotification(message, type = 'info') {
+            const colors = {
+                success: 'bg-green-500',
+                error: 'bg-red-500',
+                info: 'bg-blue-500'
+            };
+            
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 ${colors[type]} text-white px-6 py-3 rounded-lg shadow-lg z-50`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => notification.remove(), 3000);
+        }
+    </script>
+</body>
+</html>
